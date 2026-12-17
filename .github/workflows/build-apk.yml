@@ -20,6 +20,7 @@ jobs:
           unzip -q DuckChess-Hv3-Android-*.zip -d project
           S=$(find project -name settings.gradle | head -1)
           echo "PROJECT_DIR=$(dirname "$S")" >> "$GITHUB_ENV"
+          printf "\ndependencies {\n    implementation 'androidx.annotation:annotation:1.8.2'\n}\n" >> "$(dirname "$S")/app/build.gradle"
 
       - uses: actions/setup-java@v4
         with:
@@ -33,7 +34,7 @@ jobs:
       - name: Build debug APK
         run: |
           cd "$PROJECT_DIR"
-          gradle assembleDebug --stacktrace
+          gradle assembleDebug
 
       - name: Rename APK
         run: cp "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk" DuckChess-Hv3.apk
