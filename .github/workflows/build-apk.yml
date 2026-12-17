@@ -15,6 +15,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unzip project
+        run: |
+          unzip -q DuckChess-Hv3-Android-*.zip -d project
+          S=$(find project -name settings.gradle | head -1)
+          echo "PROJECT_DIR=$(dirname "$S")" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,10 +31,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk DuckChess-Hv3.apk
+        run: cp "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk" DuckChess-Hv3.apk
 
       - uses: actions/upload-artifact@v4
         with:
